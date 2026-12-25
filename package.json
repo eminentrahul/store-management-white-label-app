@@ -1,0 +1,1 @@
+{"description":"White-label, multi-tenant store management web app for salons, restaurants, retail and other small businesses.","engines":{"node":">=20"},"name":"store-management-white-label-app","private":true,"scripts":{"dev":"node --watch server/index.js","start":"node server/index.js","test":"node --test test/*.test.js"},"type":"commonjs","version":"1.0.0"}

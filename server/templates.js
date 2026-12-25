@@ -1,0 +1,103 @@
+'use strict';
+/** Store-type templates. Onboarding a store copies a template, then every
+ *  field stays editable per store (branding, terminology, modules, hours…). */
+const TEMPLATES = {
+  salon: {
+    label: 'Salon & Spa', icon: '✂️',
+    tagline: 'Look good, feel great',
+    terminology: { catalog: 'Services', item: 'Service', order: 'Order', booking: 'Appointment', staff: 'Stylists' },
+    categories: ['Hair', 'Skin & Facial', 'Nails', 'Packages'],
+    fulfilment: ['appointment', 'in_store'],
+    modules: { orders: true, bookings: true, inventory: true, staff: true, coupons: true, loyalty: true, tables: false },
+    branding: { primary: '#7c3aed', accent: '#f59e0b' },
+    sampleItems: [
+      ['Hair', 'Signature Haircut', 'Consultation, wash, cut and styling', 499, 45, null],
+      ['Hair', 'Balayage Colour', 'Full-head balayage with toner', 3499, 150, null],
+      ['Skin & Facial', 'Glow Facial', 'Deep-cleanse hydrating facial', 1299, 60, null],
+      ['Nails', 'Gel Manicure', 'Shape, gel polish and care', 799, 45, null],
+    ],
+  },
+  restaurant: {
+    label: 'Restaurant', icon: '🍽️',
+    tagline: 'Fresh from our kitchen',
+    terminology: { catalog: 'Menu', item: 'Dish', order: 'Order', booking: 'Table Reservation', staff: 'Team' },
+    categories: ['Starters', 'Mains', 'Breads & Rice', 'Desserts & Drinks'],
+    fulfilment: ['delivery', 'pickup', 'dine_in'],
+    modules: { orders: true, bookings: true, inventory: true, staff: true, coupons: true, loyalty: true, tables: true },
+    branding: { primary: '#dc2626', accent: '#f97316' },
+    sampleItems: [
+      ['Starters', 'Paneer Tikka', 'Char-grilled cottage cheese, mint chutney', 289, null, 40],
+      ['Mains', 'Butter Chicken', 'Creamy tomato makhani, kasuri methi', 349, null, 35],
+      ['Mains', 'Veg Biryani', 'Seeraga samba rice, raita and salna', 249, null, 50],
+      ['Desserts & Drinks', 'Gulab Jamun (4 pc)', 'Warm, with cardamom syrup', 119, null, 60],
+    ],
+  },
+  retail: {
+    label: 'Retail Store', icon: '🛍️',
+    tagline: 'Everyday essentials, honest prices',
+    terminology: { catalog: 'Products', item: 'Product', order: 'Order', booking: 'Visit', staff: 'Team' },
+    categories: ['Groceries', 'Home Care', 'Personal Care', 'Snacks'],
+    fulfilment: ['delivery', 'pickup', 'in_store'],
+    modules: { orders: true, bookings: false, inventory: true, staff: true, coupons: true, loyalty: true, tables: false },
+    branding: { primary: '#059669', accent: '#0ea5e9' },
+    sampleItems: [
+      ['Groceries', 'Basmati Rice 5kg', 'Long-grain aged basmati', 549, null, 80],
+      ['Home Care', 'Laundry Detergent 2kg', 'Front & top load', 399, null, 45],
+      ['Personal Care', 'Herbal Shampoo 340ml', 'Sulfate-free, all hair types', 249, null, 6],
+      ['Snacks', 'Roasted Makhana 200g', 'Peri-peri flavour', 179, null, 120],
+    ],
+  },
+  bakery_cafe: {
+    label: 'Bakery / Café', icon: '🥐',
+    tagline: 'Baked fresh every morning',
+    terminology: { catalog: 'Menu', item: 'Item', order: 'Order', booking: 'Table Reservation', staff: 'Team' },
+    categories: ['Breads', 'Cakes', 'Coffee', 'Savouries'],
+    fulfilment: ['pickup', 'delivery', 'dine_in'],
+    modules: { orders: true, bookings: true, inventory: true, staff: true, coupons: true, loyalty: true, tables: true },
+    branding: { primary: '#b45309', accent: '#db2777' },
+    sampleItems: [
+      ['Breads', 'Sourdough Loaf', '48-hour fermented', 220, null, 25],
+      ['Cakes', 'Chocolate Truffle Cake 500g', 'Eggless option available', 650, null, 12],
+      ['Coffee', 'Cappuccino', 'Double shot, steamed milk', 160, null, 200],
+    ],
+  },
+  clinic: {
+    label: 'Clinic / Wellness', icon: '🩺',
+    tagline: 'Care you can trust',
+    terminology: { catalog: 'Treatments', item: 'Treatment', order: 'Order', booking: 'Consultation', staff: 'Doctors' },
+    categories: ['Consultation', 'Diagnostics', 'Therapy'],
+    fulfilment: ['appointment', 'in_store'],
+    modules: { orders: false, bookings: true, inventory: true, staff: true, coupons: false, loyalty: true, tables: false },
+    branding: { primary: '#0284c7', accent: '#14b8a6' },
+    sampleItems: [
+      ['Consultation', 'General Consultation', '30-minute doctor consultation', 500, 30, null],
+      ['Diagnostics', 'Full Body Checkup', '62-parameter lab panel', 1499, 20, null],
+      ['Therapy', 'Physiotherapy Session', '45-minute guided session', 800, 45, null],
+    ],
+  },
+  gym: {
+    label: 'Gym / Fitness', icon: '🏋️',
+    tagline: 'Stronger every day',
+    terminology: { catalog: 'Plans & Classes', item: 'Plan / Class', order: 'Order', booking: 'Class Booking', staff: 'Trainers' },
+    categories: ['Memberships', 'Classes', 'Personal Training'],
+    fulfilment: ['appointment', 'in_store'],
+    modules: { orders: true, bookings: true, inventory: false, staff: true, coupons: true, loyalty: true, tables: false },
+    branding: { primary: '#111827', accent: '#84cc16' },
+    sampleItems: [
+      ['Memberships', 'Monthly Membership', 'Full floor access, all days', 1499, null, null],
+      ['Classes', 'Sunrise Yoga', 'Mon–Sat, 6–7 AM', 299, 60, 20],
+      ['Personal Training', 'PT Session (1:1)', 'Certified coach, custom plan', 999, 60, null],
+    ],
+  },
+  generic: {
+    label: 'Generic Services', icon: '🧰',
+    tagline: 'We are here to help',
+    terminology: { catalog: 'Catalog', item: 'Item', order: 'Order', booking: 'Booking', staff: 'Team' },
+    categories: ['General'],
+    fulfilment: ['in_store', 'pickup', 'appointment'],
+    modules: { orders: true, bookings: true, inventory: true, staff: true, coupons: true, loyalty: true, tables: false },
+    branding: { primary: '#4f46e5', accent: '#06b6d4' },
+    sampleItems: [['General', 'Standard Service', 'Our most popular service', 499, 60, null]],
+  },
+};
+module.exports = { TEMPLATES };
