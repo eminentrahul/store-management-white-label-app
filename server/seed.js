@@ -53,8 +53,8 @@ function seed() {
       });
     }
     coupons.push(
-      { id: newId('cpn'), storeId: store.id, code: 'WELCOME10', type: 'percent', value: 10, minOrder: 199, active: true, expiresAt: inDays(90), usageLimit: 500, usedCount: 3 },
-      { id: newId('cpn'), storeId: store.id, code: 'FLAT100', type: 'flat', value: 100, minOrder: 999, active: true, expiresAt: inDays(90), usageLimit: 200, usedCount: 1 },
+      { id: newId('cpn'), storeId: store.id, code: 'WELCOME10', type: 'percent', value: 10, minOrder: 199, active: true, expiresAt: inDays(90), usageLimit: 500, usedCount: 3, perCustomerLimit: 1, redeemedBy: [] },
+      { id: newId('cpn'), storeId: store.id, code: 'FLAT100', type: 'flat', value: 100, minOrder: 999, active: true, expiresAt: inDays(90), usageLimit: 200, usedCount: 1, perCustomerLimit: null, redeemedBy: [] },
     );
   }
   staff.push(
@@ -100,4 +100,23 @@ function seed() {
     favorites: [{ id: newId('fav'), userId: cust.id, storeId: salon.id, itemId: null }],
     payments: [], sessions: [] };
 }
-module.exports = { seed, makeStore };
+/**
+ * Production-safe starting point: no demo users, no demo stores. If
+ * BOOTSTRAP_ADMIN_EMAIL / BOOTSTRAP_ADMIN_PASSWORD are set, exactly one
+ * platform_admin is created from them; otherwise the first store owner
+ * self-registers as store_admin and onboards their store.
+ */
+function emptySeed() {
+  const users = [];
+  const email = (process.env.BOOTSTRAP_ADMIN_EMAIL || '').trim().toLowerCase();
+  const password = process.env.BOOTSTRAP_ADMIN_PASSWORD || '';
+  if (email && password.length >= 10) {
+    users.push({ id: newId('user'), name: 'Platform Admin', email, passwordHash: hashPassword(password),
+      role: 'platform_admin', storeIds: [], phone: '', loyaltyPoints: 0, notes: '', createdAt: new Date().toISOString() });
+  } else if (email || password) {
+    console.warn('[security] BOOTSTRAP_ADMIN_EMAIL/PASSWORD ignored: both must be set and the password must be at least 10 characters.');
+  }
+  return { users, stores: [], categories: [], items: [], staff: [], orders: [], bookings: [],
+    coupons: [], favorites: [], payments: [], sessions: [] };
+}
+module.exports = { seed, emptySeed, makeStore };

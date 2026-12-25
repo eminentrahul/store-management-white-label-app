@@ -23,7 +23,7 @@ before(async () => {
   dataFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'storeos-')), 'db.json');
   server = spawn(process.execPath, ['server/index.js'], {
     cwd: path.join(__dirname, '..'),
-    env: { ...process.env, PORT: String(PORT), DATA_FILE: dataFile, PAYMENT_PROVIDER: '', PAYMENT_API_KEY: '' },
+    env: { ...process.env, PORT: String(PORT), DATA_FILE: dataFile, NODE_ENV: 'development', SEED_DEMO: 'true', PAYMENT_PROVIDER: '', PAYMENT_API_KEY: '', PAYMENT_WEBHOOK_SECRET: '' },
     stdio: 'pipe',
   });
   for (let i = 0; i < 50; i++) {
@@ -180,13 +180,17 @@ test('payments: config, online intent is 501 not_configured, offline works, webh
   const intent = await req('POST', '/api/payments/intent', { token: customerToken, body: { method: 'online', amount: 500, storeId: restaurant.id } });
   assert.equal(intent.status, 501);
   assert.equal(intent.data.error.code, 'not_configured');
-  const offline = await req('POST', '/api/payments/intent', { token: customerToken, body: { method: 'cash_on_delivery', amount: 500, storeId: restaurant.id } });
+  // Standalone offline records are a store-team tool (customers record
+  // offline payment through checkout); admin recording still works.
+  const offline = await req('POST', '/api/payments/intent', { token: adminToken, body: { method: 'cash_on_delivery', amount: 500, storeId: restaurant.id } });
   assert.equal(offline.status, 201);
   assert.equal(offline.data.payment.status, 'pending_offline');
   const webhook = await req('POST', '/api/payments/webhook', { body: { event: 'payment.captured' } });
   assert.equal(webhook.status, 501);
-  const refund = await req('POST', '/api/payments/pay_x/refund', { token: adminToken, body: { amount: 100 } });
+  const refund = await req('POST', `/api/payments/${offline.data.payment.id}/refund`, { token: adminToken, body: { amount: 100 } });
   assert.equal(refund.status, 501);
+  const refundUnknown = await req('POST', '/api/payments/pay_x/refund', { token: adminToken, body: { amount: 100 } });
+  assert.equal(refundUnknown.status, 404);
 });
 
 test('frontend is served', async () => {
